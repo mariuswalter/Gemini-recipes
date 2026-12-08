@@ -108,7 +108,7 @@
         </div>
         <div>
           <h1 class="font-serif text-2xl font-bold tracking-tight text-charcoal leading-none">Gemini Recipe</h1>
-          <p id="sync-status-label" class="text-xs text-stone mt-1 font-medium">Sample recipes loaded</p>
+          <p id="sync-status-label" class="text-xs text-stone mt-1 font-medium">Ready to sync</p>
         </div>
       </div>
 
@@ -155,7 +155,7 @@
     <!-- Recipe Count & Filter Header -->
     <div class="flex items-center justify-between mb-3 px-1">
       <h2 class="text-xs font-bold uppercase tracking-wider text-stone">Your Recipes</h2>
-      <span id="recipe-count-badge" class="text-xs font-semibold text-stone bg-sand px-2.5 py-1 rounded-full">3 recipes</span>
+      <span id="recipe-count-badge" class="text-xs font-semibold text-stone bg-sand px-2.5 py-1 rounded-full">0 recipes</span>
     </div>
 
     <!-- Recipe Cards Grid -->
@@ -163,16 +163,16 @@
       <!-- Populated dynamically via JS -->
     </div>
 
-    <!-- Empty Search State -->
+    <!-- Empty State -->
     <div id="empty-state" class="hidden text-center py-14 px-6 bg-white rounded-3xl border border-stone/10 mt-4">
       <div class="w-12 h-12 rounded-2xl bg-sand text-stone mx-auto flex items-center justify-center mb-3">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
       </div>
-      <p class="font-serif text-lg font-bold text-charcoal">No matching recipes</p>
-      <p class="text-sm text-stone mt-1">Try searching for another ingredient or dish name.</p>
-      <button onclick="clearSearch()" class="mt-4 px-4 py-2 rounded-xl bg-sand text-charcoal text-sm font-semibold">Reset Search</button>
+      <p id="empty-state-title" class="font-serif text-lg font-bold text-charcoal">No recipes yet</p>
+      <p id="empty-state-subtitle" class="text-sm text-stone mt-1">Tap Sync to load recipes from your Google Drive folder.</p>
+      <button id="empty-state-action" onclick="syncRecipesFromDrive()" class="mt-4 px-4 py-2 rounded-xl bg-sand text-charcoal text-sm font-semibold">Sync Now</button>
     </div>
   </div>
 
@@ -238,19 +238,13 @@
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-serif text-xl font-bold text-charcoal flex items-center gap-2">
             <span>Ingredients</span>
-            <span id="ingredient-progress" class="text-xs font-sans font-semibold px-2 py-0.5 rounded-full bg-sageLight text-sage">0/0</span>
+            <span id="ingredient-count" class="text-xs font-sans font-semibold px-2.5 py-0.5 rounded-full bg-sand text-stone">0 items</span>
           </h2>
-          <button
-            onclick="resetRecipeProgress()"
-            class="text-xs font-semibold text-terracotta hover:underline px-2 py-1"
-          >
-            Reset Checks
-          </button>
         </div>
 
-        <div id="ingredients-list" class="bg-white rounded-3xl border border-stone/10 divide-y divide-stone/10 overflow-hidden shadow-2xs">
-          <!-- Tappable ingredient rows injected here -->
-        </div>
+        <ul id="ingredients-list" class="bg-white rounded-3xl border border-stone/10 divide-y divide-stone/10 overflow-hidden shadow-2xs">
+          <!-- Clean ingredient rows injected here -->
+        </ul>
       </section>
 
       <!-- INSTRUCTIONS SECTION -->
@@ -288,96 +282,14 @@
     const STORAGE_KEYS = {
       RECIPES_CACHE: 'gemini_recipe_cache_v1',
       LAST_SYNC: 'gemini_recipe_last_sync_v1',
-      CHECKED_ITEMS: 'gemini_recipe_checked_v1',
       ACTIVE_STEP: 'gemini_recipe_active_step_v1'
     };
-
-    // Built-in Sample Recipes (Shown before first sync)
-    const SAMPLE_RECIPES = [
-      {
-        id: 'sample-1',
-        title: 'Crispy Miso Glazed Salmon Bowl',
-        updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
-        isSample: true,
-        content: `Prep Time: 10 mins | Cook Time: 15 mins | Servings: 2
-
-Ingredients:
-- 2 salmon fillets (about 6 oz each), skin on
-- 2 tbsp white miso paste
-- 1 tbsp mirin
-- 1 tbsp honey or maple syrup
-- 1 tsp toasted sesame oil
-- 1 tsp freshly grated ginger
-- 2 cups cooked jasmine or sushi rice
-- 1 avocado, sliced
-- 1/2 English cucumber, thinly sliced
-- Sesame seeds and sliced scallions for garnish
-
-Instructions:
-1. Pat the salmon fillets completely dry with paper towels and season lightly with a pinch of salt.
-2. In a small bowl, whisk together the white miso paste, mirin, honey, sesame oil, and grated ginger until smooth.
-3. Brush half of the miso glaze generously over the flesh side of the salmon fillets.
-4. Heat a nonstick or cast-iron skillet over medium-high heat. Place salmon skin-side down and cook for 4–5 minutes until skin is crisp.
-5. Flip the salmon carefully, brush with the remaining glaze, and cook for another 2–3 minutes until caramelized and flaky.
-6. Divide warm rice into bowls, top with the glazed salmon, sliced avocado, cucumber, sesame seeds, and scallions.`
-      },
-      {
-        id: 'sample-2',
-        title: 'One-Pan Creamy Tuscan Garlic Chicken',
-        updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(),
-        isSample: true,
-        content: `Prep Time: 10 mins | Cook Time: 20 mins | Servings: 4
-
-Ingredients:
-- 4 boneless, skinless chicken breasts (pounded to even thickness)
-- 1 tsp Italian seasoning
-- Salt and freshly cracked black pepper
-- 2 tbsp olive oil
-- 4 cloves garlic, minced
-- 1/2 cup sun-dried tomatoes, drained and chopped
-- 1 cup chicken broth
-- 1/2 cup heavy cream
-- 1/2 cup freshly grated Parmesan cheese
-- 2 cups fresh baby spinach
-
-Instructions:
-1. Season both sides of the chicken breasts with Italian seasoning, salt, and black pepper.
-2. Heat olive oil in a large skillet over medium-high heat. Sear chicken for 5–6 minutes per side until golden brown and cooked through (165°F). Transfer to a plate.
-3. Lower heat to medium and add minced garlic and sun-dried tomatoes to the same skillet. Sauté for 1 minute until fragrant.
-4. Pour in the chicken broth, scraping up any browned bits from the bottom of the pan, and simmer for 3 minutes.
-5. Stir in the heavy cream and Parmesan cheese until smooth and slightly thickened.
-6. Add the baby spinach and stir for 1–2 minutes until wilted. Return chicken to the skillet, spoon sauce over top, and serve warm.`
-      },
-      {
-        id: 'sample-3',
-        title: '5-Minute Whipped Feta & Hot Honey Toast',
-        updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString(),
-        isSample: true,
-        content: `Prep Time: 5 mins | Cook Time: 3 mins | Servings: 2
-
-Ingredients:
-- 6 oz block feta cheese, crumbled
-- 2 tbsp plain Greek yogurt
-- 1 tbsp extra-virgin olive oil
-- 1/2 lemon, zested
-- 2 thick slices crusty sourdough bread, toasted
-- 1 tbsp hot honey
-- Crushed pistachios and fresh thyme leaves
-
-Instructions:
-1. Add the crumbled feta, Greek yogurt, olive oil, and lemon zest to a small food processor or bowl. Blend or mash vigorously until creamy and whipped.
-2. Toast the sourdough slices until deeply golden and crisp around the edges.
-3. Spread a thick layer of whipped feta onto each slice of warm toast.
-4. Drizzle generously with hot honey, then scatter crushed pistachios and fresh thyme leaves on top.`
-      }
-    ];
 
     // App State
     let state = {
       recipes: [],
       searchQuery: '',
       currentRecipeId: null,
-      checkedMap: {},
       activeStepMap: {},
       wakeLock: null,
       isWakeLockActive: false
@@ -388,6 +300,7 @@ Instructions:
     // =========================================================
     document.addEventListener('DOMContentLoaded', () => {
       try {
+        clearSearch();
         loadLocalState();
         renderRecipeList();
         updateHeaderStatus();
@@ -398,7 +311,7 @@ Instructions:
         }
       } catch (err) {
         console.error('Initialization error:', err);
-        state.recipes = [...SAMPLE_RECIPES];
+        state.recipes = [];
         renderRecipeList();
       }
     });
@@ -410,19 +323,17 @@ Instructions:
     function loadLocalState() {
       try {
         const cachedRecipes = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECIPES_CACHE) || 'null');
-        const checked = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHECKED_ITEMS) || '{}');
         const activeSteps = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACTIVE_STEP) || '{}');
 
-        state.checkedMap = checked && typeof checked === 'object' ? checked : {};
         state.activeStepMap = activeSteps && typeof activeSteps === 'object' ? activeSteps : {};
 
-        if (Array.isArray(cachedRecipes) && cachedRecipes.length > 0) {
+        if (Array.isArray(cachedRecipes)) {
           state.recipes = cachedRecipes;
         } else {
-          state.recipes = [...SAMPLE_RECIPES];
+          state.recipes = [];
         }
       } catch (e) {
-        state.recipes = [...SAMPLE_RECIPES];
+        state.recipes = [];
       }
     }
 
@@ -545,8 +456,16 @@ Instructions:
 
         // Collect section items
         if (currentSection === 'ingredients') {
+          const hasExplicitBullet = /^[-•*▪︎]\s*/.test(line);
           const cleaned = line.replace(/^[-•*▪︎]\s*/, '').replace(/\*\*/g, '').trim();
-          if (cleaned) ingredients.push(cleaned);
+          if (cleaned) {
+            // Only lines with a bullet in Google Docs are treated as ingredient items; unbulleted lines become subheadings
+            const isSubheading = !hasExplicitBullet;
+            ingredients.push({
+              text: cleaned.replace(/:\s*$/, ''),
+              isSubheading
+            });
+          }
         } else if (currentSection === 'steps') {
           const cleaned = line.replace(/^(\d+[\.\)]\s*|[-•*]\s*)/, '').replace(/\*\*/g, '').trim();
           if (cleaned) steps.push(cleaned);
@@ -580,6 +499,9 @@ Instructions:
     function renderRecipeList() {
       const listEl = document.getElementById('recipe-list');
       const emptyEl = document.getElementById('empty-state');
+      const emptyTitle = document.getElementById('empty-state-title');
+      const emptySubtitle = document.getElementById('empty-state-subtitle');
+      const emptyAction = document.getElementById('empty-state-action');
       const countBadge = document.getElementById('recipe-count-badge');
 
       const filtered = state.recipes.filter(r => {
@@ -594,6 +516,17 @@ Instructions:
 
       if (filtered.length === 0) {
         listEl.innerHTML = '';
+        if (state.searchQuery) {
+          emptyTitle.textContent = 'No matching recipes';
+          emptySubtitle.textContent = 'Try searching for another ingredient or dish name.';
+          emptyAction.textContent = 'Reset Search';
+          emptyAction.setAttribute('onclick', 'clearSearch()');
+        } else {
+          emptyTitle.textContent = 'No recipes loaded';
+          emptySubtitle.textContent = 'Tap Sync to fetch your Google Docs recipes.';
+          emptyAction.textContent = 'Sync Now';
+          emptyAction.setAttribute('onclick', 'syncRecipesFromDrive()');
+        }
         emptyEl.classList.remove('hidden');
         return;
       }
@@ -613,10 +546,8 @@ Instructions:
             >
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 mb-1.5">
-                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${
-                    recipe.isSample ? 'bg-sand text-stone' : 'bg-sageLight text-sage'
-                  }">
-                    ${recipe.isSample ? 'Sample' : 'Google Doc'}
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-sageLight text-sage">
+                    Google Doc
                   </span>
                   <span class="text-xs text-stone truncate">${escapeHtml(metaPreview)}</span>
                 </div>
@@ -733,66 +664,37 @@ Instructions:
 
     function renderIngredients(recipeId, ingredients) {
       const listEl = document.getElementById('ingredients-list');
-      const checkedIndices = state.checkedMap[recipeId] || [];
+      const countEl = document.getElementById('ingredient-count');
 
-      document.getElementById('ingredient-progress').textContent = `${checkedIndices.length}/${ingredients.length}`;
+      const itemCount = ingredients.filter(item => !item.isSubheading).length;
+      countEl.textContent = `${itemCount} item${itemCount === 1 ? '' : 's'}`;
 
       if (ingredients.length === 0) {
-        listEl.innerHTML = `<p class="p-4 text-sm text-stone">No ingredients list detected.</p>`;
+        listEl.innerHTML = `<li class="p-4 text-sm text-stone">No ingredients list detected.</li>`;
         return;
       }
 
       listEl.innerHTML = ingredients
-        .map((item, idx) => {
-          const isChecked = checkedIndices.includes(idx);
+        .map(item => {
+          if (item.isSubheading) {
+            return `
+              <li class="px-5 pt-4 pb-2 bg-sand/50">
+                <span class="text-xs font-bold uppercase tracking-wider text-stone">
+                  ${escapeHtml(item.text)}
+                </span>
+              </li>
+            `;
+          }
           return `
-            <label
-              onclick="toggleIngredient(${idx})"
-              class="flex items-start gap-3.5 p-4 cursor-pointer select-none active:bg-sand/50 transition ${
-                isChecked ? 'bg-alabaster/60' : 'bg-white'
-              }"
-            >
-              <span class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${
-                isChecked
-                  ? 'bg-sage border-sage text-white'
-                  : 'border-stone/30 bg-white'
-              }">
-                ${
-                  isChecked
-                    ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`
-                    : ''
-                }
+            <li class="flex items-start gap-3.5 px-5 py-3.5 bg-white">
+              <span class="mt-2 w-2 h-2 rounded-full bg-terracotta shrink-0"></span>
+              <span class="text-base leading-snug text-charcoal font-medium">
+                ${escapeHtml(item.text)}
               </span>
-              <span class="text-base leading-snug transition ${
-                isChecked ? 'line-through text-stone/60' : 'text-charcoal font-medium'
-              }">
-                ${escapeHtml(item)}
-              </span>
-            </label>
+            </li>
           `;
         })
         .join('');
-    }
-
-    function toggleIngredient(idx) {
-      const recipeId = state.currentRecipeId;
-      if (!recipeId) return;
-
-      const current = new Set(state.checkedMap[recipeId] || []);
-      if (current.has(idx)) {
-        current.delete(idx);
-      } else {
-        current.add(idx);
-      }
-
-      state.checkedMap[recipeId] = Array.from(current);
-      localStorage.setItem(STORAGE_KEYS.CHECKED_ITEMS, JSON.stringify(state.checkedMap));
-
-      const recipe = state.recipes.find(r => r.id === recipeId);
-      if (recipe) {
-        const parsed = parseRecipeContent(recipe.content);
-        renderIngredients(recipeId, parsed.ingredients);
-      }
     }
 
     function renderSteps(recipeId, steps) {
@@ -846,24 +748,6 @@ Instructions:
         const parsed = parseRecipeContent(recipe.content);
         renderSteps(recipeId, parsed.steps);
       }
-    }
-
-    function resetRecipeProgress() {
-      const recipeId = state.currentRecipeId;
-      if (!recipeId) return;
-
-      delete state.checkedMap[recipeId];
-      delete state.activeStepMap[recipeId];
-      localStorage.setItem(STORAGE_KEYS.CHECKED_ITEMS, JSON.stringify(state.checkedMap));
-      localStorage.setItem(STORAGE_KEYS.ACTIVE_STEP, JSON.stringify(state.activeStepMap));
-
-      const recipe = state.recipes.find(r => r.id === recipeId);
-      if (recipe) {
-        const parsed = parseRecipeContent(recipe.content);
-        renderIngredients(recipeId, parsed.ingredients);
-        renderSteps(recipeId, parsed.steps);
-      }
-      showToast('Ingredient checks cleared', 'info');
     }
 
     // =========================================================
