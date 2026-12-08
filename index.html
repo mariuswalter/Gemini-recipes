@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Gemini Recipe — Your Kitchen Companion</title>
+
+  <!-- iOS Web App / PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Gemini Recipe" />
+  <meta name="application-name" content="Gemini Recipe" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- Inline Web App Manifest for PWA Support -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Gemini%20Recipe%22%2C%22short_name%22%3A%22Gemini%20Recipe%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FAF8F5%22%2C%22theme_color%22%3A%22%23FAF8F5%22%7D" />
+
+  <!-- Inline SVG App Icon for iOS Home Screen & Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23D95D39'/%3E%3Cpath d='M160 152h192a24 24 0 0 1 24 24v160a40 40 0 0 1-40 40H176a40 40 0 0 1-40-40V176a24 24 0 0 1 24-24z' fill='none' stroke='%23FAF8F5' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M196 152v-24a24 24 0 0 1 24-24h72a24 24 0 0 1 24 24v24M196 232h120M196 292h80' fill='none' stroke='%23FAF8F5' stroke-width='28' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23D95D39'/%3E%3Cpath d='M160 152h192a24 24 0 0 1 24 24v160a40 40 0 0 1-40 40H176a40 40 0 0 1-40-40V176a24 24 0 0 1 24-24z' fill='none' stroke='%23FAF8F5' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M196 152v-24a24 24 0 0 1 24-24h72a24 24 0 0 1 24 24v24M196 232h120M196 292h80' fill='none' stroke='%23FAF8F5' stroke-width='28' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Fraunces (Editorial Display) + Inter (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+          },
+          colors: {
+            alabaster: '#FAF8F5',
+            sand: '#F2EDE4',
+            charcoal: '#1C1917',
+            stone: '#6B645E',
+            terracotta: '#D95D39',
+            terracottaDark: '#B84726',
+            sage: '#4A7C59',
+            sageLight: '#E8F0EA',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Safe-area padding for notched iPhones */
+    body {
+      background-color: #FAF8F5;
+      color: #1C1917;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #DCD5C9;
+      border-radius: 9999px;
+    }
+
+    /* Subtle pulse animation for Wake Lock active state */
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .wake-dot {
+      animation: gentlePulse 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-terracotta/20 selection:text-terracotta">
+
+  <!-- Toast / Status Notification Banner (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4 w-[90%] max-w-sm">
+    <div id="toast-box" class="bg-charcoal text-alabaster px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-white/10">
+      <span id="toast-icon" class="text-terracotta shrink-0"></span>
+      <span id="toast-message" class="leading-snug"></span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: RECIPE LIBRARY (HOME SCREEN)                      -->
+  <!-- ========================================================= -->
+  <div id="home-view" class="max-w-2xl mx-auto px-4 sm:px-6 pt-5 pb-24">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-terracotta flex items-center justify-center text-alabaster shadow-sm">
+          <!-- Chef / Recipe Book Icon -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif text-2xl font-bold tracking-tight text-charcoal leading-none">Gemini Recipe</h1>
+          <p id="sync-status-label" class="text-xs text-stone mt-1 font-medium">Sample recipes loaded</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Sync Now & Drive Settings -->
+      <div class="flex items-center gap-2">
+        <button
+          id="sync-now-btn"
+          onclick="syncRecipesFromDrive()"
+          title="Sync with Google Drive"
+          class="p-3 rounded-2xl bg-white border border-stone/15 text-charcoal hover:bg-sand active:scale-95 transition shadow-xs flex items-center gap-1.5 text-sm font-semibold"
+        >
+          <svg id="sync-spinner" class="w-5 h-5 text-terracotta transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">Sync</span>
+        </button>
+
+        <button
+          onclick="openSettingsModal()"
+          aria-label="Connect Google Drive"
+          class="p-3 rounded-2xl bg-charcoal text-alabaster hover:bg-charcoal/90 active:scale-95 transition shadow-xs flex items-center gap-2 text-sm font-semibold"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span id="connect-btn-text">Connect Drive</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="relative mb-6">
+      <svg class="w-5 h-5 text-stone absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Search recipes or ingredients (e.g. miso, garlic)..."
+        oninput="handleSearch(this.value)"
+        class="w-full pl-12 pr-10 py-3.5 bg-white rounded-2xl border border-stone/15 text-charcoal placeholder:text-stone/70 text-base focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta shadow-xs transition"
+      />
+      <button
+        id="clear-search-btn"
+        onclick="clearSearch()"
+        class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-stone hover:text-charcoal rounded-full"
+        aria-label="Clear search"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Setup Callout Banner (Shown only when Google Drive URL is not configured yet) -->
+    <div id="setup-banner" class="mb-6 p-4 rounded-2xl bg-sand border border-terracotta/20 flex items-center justify-between gap-4">
+      <div class="text-sm">
+        <p class="font-semibold text-charcoal">Sync your Gemini Google Docs</p>
+        <p class="text-stone text-xs mt-0.5 leading-relaxed">Link your Drive folder in 2 minutes so recipes appear here automatically.</p>
+      </div>
+      <button
+        onclick="openSettingsModal()"
+        class="shrink-0 px-3.5 py-2.5 rounded-xl bg-terracotta text-white text-xs font-semibold hover:bg-terracottaDark active:scale-95 transition"
+      >
+        Setup Guide
+      </button>
+    </div>
+
+    <!-- Recipe Count & Filter Header -->
+    <div class="flex items-center justify-between mb-3 px-1">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-stone">Your Recipes</h2>
+      <span id="recipe-count-badge" class="text-xs font-semibold text-stone bg-sand px-2.5 py-1 rounded-full">3 recipes</span>
+    </div>
+
+    <!-- Recipe Cards Grid -->
+    <div id="recipe-list" class="space-y-3.5">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+    <!-- Empty Search State -->
+    <div id="empty-state" class="hidden text-center py-14 px-6 bg-white rounded-3xl border border-stone/10 mt-4">
+      <div class="w-12 h-12 rounded-2xl bg-sand text-stone mx-auto flex items-center justify-center mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <p class="font-serif text-lg font-bold text-charcoal">No matching recipes</p>
+      <p class="text-sm text-stone mt-1">Try searching for another ingredient or dish name.</p>
+      <button onclick="clearSearch()" class="mt-4 px-4 py-2 rounded-xl bg-sand text-charcoal text-sm font-semibold">Reset Search</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: KITCHEN COOKING MODE (RECIPE DETAIL VIEW)         -->
+  <!-- ========================================================= -->
+  <div id="detail-view" class="hidden min-h-screen pb-28">
+    <!-- Sticky Top Bar -->
+    <div class="sticky top-0 z-30 bg-alabaster/95 backdrop-blur-md border-b border-stone/10 px-4 py-3">
+      <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
+        <button
+          onclick="closeRecipeDetail()"
+          class="p-2.5 -ml-2 rounded-xl text-charcoal hover:bg-sand active:scale-95 transition flex items-center gap-1.5 font-semibold text-sm shrink-0"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Recipes</span>
+        </button>
+
+        <!-- Wake Lock Toggle Button -->
+        <button
+          id="wake-lock-btn"
+          onclick="toggleWakeLock()"
+          class="px-3.5 py-2.5 rounded-xl bg-white border border-stone/20 text-charcoal text-xs font-semibold flex items-center gap-2 shadow-2xs active:scale-95 transition"
+        >
+          <span id="wake-lock-indicator" class="w-2.5 h-2.5 rounded-full bg-stone/40"></span>
+          <span id="wake-lock-text">Keep Screen Awake</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Recipe Content Container -->
+    <main class="max-w-2xl mx-auto px-4 sm:px-6 pt-6">
+      <!-- Title & Metadata Chips -->
+      <div class="mb-6">
+        <div id="detail-source-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sand text-stone text-xs font-semibold mb-2.5">
+          Google Doc Recipe
+        </div>
+        <h1 id="detail-title" class="font-serif text-3xl sm:text-4xl font-bold text-charcoal leading-tight">
+          Recipe Title
+        </h1>
+        <div id="detail-meta-chips" class="flex flex-wrap gap-2 mt-4">
+          <!-- Prep time, cook time, servings chips injected here -->
+        </div>
+      </div>
+
+      <!-- Mobile Tab Switcher (All / Ingredients / Steps) for quick thumb access -->
+      <div class="grid grid-cols-3 gap-1.5 p-1.5 bg-sand rounded-2xl mb-6 sticky top-[61px] z-20 shadow-xs">
+        <button onclick="setCookSection('all')" id="tab-all" class="py-2 rounded-xl text-xs font-bold bg-white text-charcoal shadow-2xs transition">
+          Full View
+        </button>
+        <button onclick="setCookSection('ingredients')" id="tab-ingredients" class="py-2 rounded-xl text-xs font-bold text-stone hover:text-charcoal transition">
+          Ingredients
+        </button>
+        <button onclick="setCookSection('steps')" id="tab-steps" class="py-2 rounded-xl text-xs font-bold text-stone hover:text-charcoal transition">
+          Instructions
+        </button>
+      </div>
+
+      <!-- INGREDIENTS SECTION -->
+      <section id="ingredients-section" class="mb-8">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif text-xl font-bold text-charcoal flex items-center gap-2">
+            <span>Ingredients</span>
+            <span id="ingredient-progress" class="text-xs font-sans font-semibold px-2 py-0.5 rounded-full bg-sageLight text-sage">0/0</span>
+          </h2>
+          <button
+            onclick="resetRecipeProgress()"
+            class="text-xs font-semibold text-terracotta hover:underline px-2 py-1"
+          >
+            Reset Checks
+          </button>
+        </div>
+
+        <div id="ingredients-list" class="bg-white rounded-3xl border border-stone/10 divide-y divide-stone/10 overflow-hidden shadow-2xs">
+          <!-- Tappable ingredient rows injected here -->
+        </div>
+      </section>
+
+      <!-- INSTRUCTIONS SECTION -->
+      <section id="steps-section" class="mb-8">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif text-xl font-bold text-charcoal">Instructions</h2>
+          <span class="text-xs text-stone font-medium">Tap step to highlight</span>
+        </div>
+
+        <div id="steps-list" class="space-y-3.5">
+          <!-- Large interactive step cards injected here -->
+        </div>
+      </section>
+
+      <!-- FALLBACK RAW CONTENT SECTION (Shown if doc has custom/unstructured formatting) -->
+      <section id="raw-content-section" class="hidden mb-8">
+        <div class="bg-white rounded-3xl border border-stone/10 p-6 shadow-2xs">
+          <h2 class="font-serif text-lg font-bold text-charcoal mb-3">Recipe Notes</h2>
+          <div id="raw-content-body" class="whitespace-pre-wrap text-base leading-relaxed text-charcoal/90 font-sans"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: GOOGLE DRIVE / APPS SCRIPT SETUP & SETTINGS        -->
+  <!-- ========================================================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-charcoal/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-alabaster w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto shadow-2xl border border-stone/15">
+      <!-- Modal Header -->
+      <div class="sticky top-0 bg-alabaster/95 backdrop-blur-md px-6 py-4 border-b border-stone/10 flex items-center justify-between z-10">
+        <div>
+          <h2 class="font-serif text-xl font-bold text-charcoal">Connect Google Docs</h2>
+          <p class="text-xs text-stone">Sync recipes automatically from Drive</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-full bg-sand text-charcoal hover:bg-stone/20 transition" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <!-- Step 1: Apps Script URL Input -->
+        <div class="bg-white p-4 rounded-2xl border border-stone/15 shadow-2xs">
+          <label for="script-url-input" class="block text-sm font-bold text-charcoal mb-1">
+            Apps Script Web App URL
+          </label>
+          <p class="text-xs text-stone mb-3">
+            Paste your deployed <code class="bg-sand px-1.5 py-0.5 rounded text-charcoal">script.google.com/macros/s/.../exec</code> URL below.
+          </p>
+          <input
+            id="script-url-input"
+            type="url"
+            placeholder="https://script.google.com/macros/s/..."
+            class="w-full px-3.5 py-3 rounded-xl bg-alabaster border border-stone/20 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta mb-3"
+          />
+          <div class="flex gap-2">
+            <button
+              onclick="saveAndSyncUrl()"
+              class="flex-1 py-3 px-4 rounded-xl bg-terracotta text-white font-semibold text-sm hover:bg-terracottaDark active:scale-98 transition shadow-xs"
+            >
+              Save &amp; Sync Recipes
+            </button>
+            <button
+              id="disconnect-btn"
+              onclick="disconnectDrive()"
+              class="hidden py-3 px-3.5 rounded-xl bg-sand text-stone hover:text-charcoal font-semibold text-xs transition"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: 2-Minute Setup Guide + 1-Tap Copy Script -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-charcoal">2-Minute Setup Instructions</h3>
+            <span class="text-[11px] font-semibold text-sage bg-sageLight px-2 py-0.5 rounded-full">Free &amp; Private</span>
+          </div>
+
+          <ol class="text-xs text-stone space-y-2.5 list-decimal list-inside bg-white p-4 rounded-2xl border border-stone/10 mb-3 leading-relaxed">
+            <li>Create a folder in Google Drive called <strong class="text-charcoal">Gemini Recipes</strong> and copy its Folder ID from the URL (the string after <code class="bg-sand px-1 rounded">folders/</code>).</li>
+            <li>Go to <strong class="text-charcoal">script.google.com</strong>, create a <strong class="text-charcoal">New Project</strong>, and paste the script below (replacing <code class="bg-sand px-1 rounded">YOUR_FOLDER_ID</code>).</li>
+            <li>Click <strong class="text-charcoal">Deploy &rarr; New deployment &rarr; Web app</strong>. Set <em>Execute as</em> to <strong class="text-charcoal">Me</strong> and <em>Who has access</em> to <strong class="text-charcoal">Anyone</strong>.</li>
+            <li>Copy the Web App URL and paste it in the box above.</li>
+          </ol>
+
+          <!-- Code Snippet Box -->
+          <div class="relative bg-charcoal text-alabaster rounded-2xl p-4 overflow-hidden">
+            <div class="flex items-center justify-between mb-2 pb-2 border-b border-white/10">
+              <span class="text-[11px] font-mono text-stone">Code.gs (Google Apps Script)</span>
+              <button
+                onclick="copyAppsScript()"
+                id="copy-script-btn"
+                class="px-3 py-1.5 rounded-lg bg-terracotta text-white text-xs font-semibold hover:bg-terracottaDark active:scale-95 transition flex items-center gap-1.5"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span>Copy Script</span>
+              </button>
+            </div>
+            <pre id="apps-script-code" class="text-[11px] font-mono leading-relaxed overflow-x-auto text-alabaster/90">const FOLDER_ID = 'YOUR_FOLDER_ID';
+
+function doGet() {
+  const folder = DriveApp.getFolderById(FOLDER_ID);
+  const files = folder.getFilesByType(MimeType.GOOGLE_DOCS);
+  const recipes = [];
+
+  while (files.hasNext()) {
+    const file = files.next();
+    const doc = DocumentApp.openById(file.getId());
+    recipes.push({
+      id: file.getId(),
+      title: file.getName(),
+      content: doc.getBody().getText(),
+      updatedAt: file.getLastUpdated().toISOString()
+    });
+  }
+
+  recipes.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+  return ContentService
+    .createTextOutput(JSON.stringify(recipes))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </div>
+        </div>
+
+        <!-- Tip for iPhone Home Screen -->
+        <div class="p-3.5 rounded-2xl bg-sand/80 border border-stone/10 flex items-start gap-3">
+          <div class="p-2 rounded-xl bg-white text-terracotta shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+          </div>
+          <p class="text-xs text-stone leading-relaxed">
+            <strong class="text-charcoal">Add Gemini Recipe to iPhone Home Screen:</strong> Open this page in Safari, tap the <strong class="text-charcoal">Share</strong> button at the bottom, and choose <strong class="text-charcoal">Add to Home Screen</strong> for a full-screen native app experience.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC                                         -->
+  <!-- ========================================================= -->
+  <script>
+    // Storage Keys
+    const STORAGE_KEYS = {
+      SCRIPT_URL: 'mise_apps_script_url_v1',
+      RECIPES: 'mise_cached_recipes_v1',
+      LAST_SYNC: 'mise_last_sync_v1',
+      PROGRESS: 'mise_cooking_progress_v1'
+    };
+
+    // Pre-loaded Rich Sample Recipes so the app works immediately out of the box
+    const SAMPLE_RECIPES = [
+      {
+        id: 'sample-miso-salmon',
+        title: 'Crispy Miso Glazed Salmon',
+        isSample: true,
+        updatedAt: new Date().toISOString(),
+        content: `Prep Time: 10 mins
+Cook Time: 12 mins
+Servings: 2
+
+## Ingredients
+- 2 skin-on salmon fillets (6 oz each), patted dry
+- 2 tbsp white miso paste
+- 1 tbsp pure maple syrup or honey
+- 1 tbsp mirin (or rice vinegar)
+- 2 tsp toasted sesame oil
+- 1 tsp freshly grated ginger
+- 1 clove garlic, finely grated
+- 1 tbsp neutral oil (avocado or grapeseed)
+- 2 scallions, thinly sliced, plus sesame seeds for garnish
+
+## Instructions
+1. Whisk together the white miso paste, maple syrup, mirin, sesame oil, grated ginger, and garlic in a small bowl until smooth and glossy.
+2. Heat the neutral oil in a medium oven-safe skillet (cast iron or stainless steel) over medium-high heat until shimmering.
+3. Place the salmon fillets skin-side down and press gently with a spatula for 10 seconds so the skin makes full contact. Sear undisturbed for 5 minutes until deeply crisp.
+4. Remove the pan from heat and spoon the miso glaze generously over the top of each fillet.
+5. Transfer the skillet under a preheated broiler (or into a 425°F oven) for 3 to 4 minutes until the miso glaze bubbles and caramelizes in spots.
+6. Garnish with sliced scallions and toasted sesame seeds, and serve immediately over steamed jasmine rice.`
+      },
+      {
+        id: 'sample-chili-noodles',
+        title: '15-Minute Chili Crisp Noodles',
+        isSample: true,
+        updatedAt: new Date(Date.now() - 86400000).toISOString(),
+        content: `Prep Time: 5 mins
+Cook Time: 10 mins
+Servings: 2
+
+Ingredients:
+- 8 oz wide wheat noodles or ramen noodles
+- 3 tbsp chili crisp (with plenty of crunchy sediment)
+- 2 tbsp low-sodium soy sauce
+- 1 tbsp Chinese black vinegar (or rice vinegar)
+- 1 tbsp smooth tahini or creamy peanut butter
+- 2 cloves garlic, minced
+- 1/4 cup reserved hot noodle cooking water
+- 2 baby bok choy, halved lengthwise
+- 2 soft-boiled eggs, halved (optional)
+
+Instructions:
+1. Bring a medium pot of water to a boil. In a large heatproof mixing bowl, combine the chili crisp, soy sauce, black vinegar, tahini, and minced garlic.
+2. Drop the noodles into the boiling water and cook according to package instructions. During the final 90 seconds of boiling, add the halved baby bok choy directly to the pot.
+3. Before draining, scoop out 1/4 cup of the starchy noodle water and whisk it slowly into your sauce bowl until creamy and emulsified.
+4. Drain the noodles and bok choy well, then transfer them straight into the bowl with the sauce.
+5. Toss vigorously with tongs until every ribbon of noodle is coated in the glossy chili-sesame sauce.
+6. Divide into bowls, top with halved jammy eggs, and finish with an extra spoonful of chili crisp.`
+      },
+      {
+        id: 'sample-ricotta-toast',
+        title: 'Charred Broccolini & Lemon Ricotta Toast',
+        isSample: true,
+        updatedAt: new Date(Date.now() - 172800000).toISOString(),
+        content: `Prep Time: 10 mins
+Cook Time: 8 mins
+Servings: 2
+
+## Ingredients
+- 2 thick slices crusty sourdough bread
+- 1 cup whole-milk ricotta cheese
+- Zest and juice of 1/2 lemon
+- 2 tbsp extra-virgin olive oil, divided
+- 1 bunch broccolini, trimmed and halved lengthwise
+- 1 pinch crushed red pepper flakes
+- Flaky sea salt and freshly cracked black pepper
+- 1 tsp hot honey for drizzling
+
+## Instructions
+1. In a small bowl, whip the ricotta with the lemon zest, lemon juice, 1 tablespoon of olive oil, and a generous pinch of flaky sea salt until airy.
+2. Heat the remaining 1 tablespoon of olive oil in a large skillet over high heat. Add the broccolini cut-side down and sear for 4 to 5 minutes until charred and tender-crisp. Season with salt and red pepper flakes.
+3. Toast the sourdough slices until golden brown and crisp around the edges.
+4. Spread a thick, swoosh-filled layer of the lemon ricotta onto each piece of warm toast.
+5. Pile the charred broccolini on top, crack fresh black pepper over everything, and finish with a light drizzle of hot honey.`
+      }
+    ];
+
+    // App State
+    let state = {
+      recipes: [],
+      searchQuery: '',
+      activeRecipeId: null,
+      cookSection: 'all', // 'all' | 'ingredients' | 'steps'
+      progress: {}, // { [recipeId]: { checkedIngredients: [0, 2], activeStep: 1, completedSteps: [0] } }
+      wakeLock: null,
+      isWakeLockActive: false
+    };
+
+    // =========================================================
+    // INITIALIZATION
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+      loadInitialRecipes();
+      updateSettingsUI();
+      renderRecipeList();
+
+      // Re-acquire wake lock automatically if user switches back to Safari while cooking
+      document.addEventListener('visibilitychange', async () => {
+        if (document.visibilityState === 'visible' && state.isWakeLockActive && state.activeRecipeId) {
+          await requestWakeLock(true);
+        }
+      });
+    });
+
+    function loadInitialRecipes() {
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL);
+      const cachedRaw = localStorage.getItem(STORAGE_KEYS.RECIPES);
+      const lastSync = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
+
+      if (cachedRaw) {
+        try {
+          const parsed = JSON.parse(cachedRaw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.recipes = parsed;
+            updateSyncStatusLabel(lastSync);
+            return;
+          }
+        } catch (e) {
+          console.warn('Failed to parse cached recipes:', e);
+        }
+      }
+
+      // Default to sample recipes if nothing is cached yet
+      state.recipes = SAMPLE_RECIPES;
+      if (savedUrl) {
+        syncRecipesFromDrive();
+      } else {
+        updateSyncStatusLabel(null);
+      }
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.PROGRESS);
+        if (raw) state.progress = JSON.parse(raw);
+      } catch (e) {
+        state.progress = {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(state.progress));
+      } catch (e) {
+        console.warn('Could not save progress to localStorage');
+      }
+    }
+
+    // =========================================================
+    // GOOGLE APPS SCRIPT SYNC
+    // =========================================================
+    async function syncRecipesFromDrive() {
+      const url = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL);
+      if (!url) {
+        openSettingsModal();
+        showToast('Paste your Google Apps Script URL first to sync.', 'info');
+        return;
+      }
+
+      const spinner = document.getElementById('sync-spinner');
+      spinner.classList.add('animate-spin');
+
+      try {
+        const response = await fetch(url, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (!Array.isArray(data)) {
+          throw new Error('Unexpected response format from Apps Script.');
+        }
+
+        const nowIso = new Date().toISOString();
+        if (data.length === 0) {
+          showToast('Connected! Your Drive folder is currently empty.', 'info');
+        } else {
+          state.recipes = data;
+          localStorage.setItem(STORAGE_KEYS.RECIPES, JSON.stringify(data));
+          localStorage.setItem(STORAGE_KEYS.LAST_SYNC, nowIso);
+          updateSyncStatusLabel(nowIso);
+          renderRecipeList();
+          showToast(`Synced ${data.length} recipe${data.length === 1 ? '' : 's'} from Google Docs!`, 'success');
+        }
+      } catch (err) {
+        console.error('Sync failed:', err);
+        showToast('Sync failed. Check your Apps Script deployment permissions ("Anyone").', 'error');
+      } finally {
+        spinner.classList.remove('animate-spin');
+      }
+    }
+
+    function updateSyncStatusLabel(isoTimestamp) {
+      const label = document.getElementById('sync-status-label');
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL);
+
+      if (!savedUrl) {
+        label.textContent = 'Sample recipes • Offline ready';
+        return;
+      }
+
+      if (!isoTimestamp) {
+        label.textContent = 'Google Drive connected';
+        return;
+      }
+
+      const date = new Date(isoTimestamp);
+      const timeStr = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const isToday = new Date().toDateString() === date.toDateString();
+      const dayStr = isToday ? 'Today' : date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+      label.textContent = `Synced ${dayStr} at ${timeStr}`;
+    }
+
+    // =========================================================
+    // SMART GOOGLE DOC RECIPE PARSER
+    // =========================================================
+    function parseRecipeContent(rawText) {
+      if (!rawText || typeof rawText !== 'string') {
+        return { meta: [], ingredients: [], steps: [], raw: '' };
+      }
+
+      const lines = rawText
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+
+      const meta = [];
+      const ingredients = [];
+      const steps = [];
+      let currentSection = 'intro'; // 'intro' | 'ingredients' | 'instructions'
+
+      // Regex patterns for common Gemini & Google Docs section headers
+      const ingredientHeaderRegex = /^(?:#{1,4}\s*|\*{1,2})?(?:ingredients|what you(?:'ll| will) need|for the [a-z\s]+)(?:\*{1,2})?:?$/i;
+      const instructionHeaderRegex = /^(?:#{1,4}\s*|\*{1,2})?(?:instructions|directions|method|preparation|steps|how to make it)(?:\*{1,2})?:?$/i;
+      const metaLineRegex = /^(?:\*{1,2})?(prep(?:\s*time)?|cook(?:\s*time)?|total(?:\s*time)?|servings?|yield)(?:\*{1,2})?\s*:\s*(.+)$/i;
+
+      for (const line of lines) {
+        // Check section transitions
+        if (ingredientHeaderRegex.test(line)) {
+          currentSection = 'ingredients';
+          continue;
+        }
+        if (instructionHeaderRegex.test(line)) {
+          currentSection = 'instructions';
+          continue;
+        }
+
+        // Check metadata lines anywhere near the top
+        const metaMatch = line.match(metaLineRegex);
+        if (metaMatch && currentSection === 'intro') {
+          const cleanKey = metaMatch[1].replace(/\*/g, '').trim();
+          const cleanVal = metaMatch[2].replace(/\*/g, '').trim();
+          meta.push(`${cleanKey}: ${cleanVal}`);
+          continue;
+        }
+
+        if (currentSection === 'ingredients') {
+          // Strip leading bullets (-, *, •) or checkboxes
+          const cleaned = line.replace(/^[-*•□☐✓✔]\s*/, '').replace(/\*\*/g, '').trim();
+          if (cleaned) ingredients.push(cleaned);
+        } else if (currentSection === 'instructions') {
+          // Strip leading step numbers like "1.", "1)", "Step 1:"
+          const cleaned = line
+            .replace(/^(?:step\s*)?\d+[\.\)\:]\s*/i, '')
+            .replace(/\*\*/g, '')
+            .trim();
+          if (cleaned) steps.push(cleaned);
+        }
+      }
+
+      return {
+        meta,
+        ingredients,
+        steps,
+        raw: rawText
+      };
+    }
+
+    // =========================================================
+    // HOME VIEW RENDERING & SEARCH
+    // =========================================================
+    function handleSearch(query) {
+      state.searchQuery = query.toLowerCase().trim();
+      const clearBtn = document.getElementById('clear-search-btn');
+      clearBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+      renderRecipeList();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      handleSearch('');
+      input.focus();
+    }
+
+    function renderRecipeList() {
+      const container = document.getElementById('recipe-list');
+      const emptyState = document.getElementById('empty-state');
+      const countBadge = document.getElementById('recipe-count-badge');
+
+      const filtered = state.recipes.filter(recipe => {
+        if (!state.searchQuery) return true;
+        const haystack = `${recipe.title} ${recipe.content}`.toLowerCase();
+        return haystack.includes(state.searchQuery);
+      });
+
+      countBadge.textContent = `${filtered.length} recipe${filtered.length === 1 ? '' : 's'}`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = filtered.map(recipe => {
+        const parsed = parseRecipeContent(recipe.content);
+        const ingCount = parsed.ingredients.length;
+        const stepCount = parsed.steps.length;
+        const primaryMeta = parsed.meta.slice(0, 2).join(' • ');
+
+        // Escape single quotes for inline onclick
+        const safeId = recipe.id.replace(/'/g, "\\'");
+
+        return `
+          <article
+            onclick="openRecipeDetail('${safeId}')"
+            class="group bg-white p-5 rounded-3xl border border-stone/12 hover:border-terracotta/40 active:scale-[0.99] transition cursor-pointer shadow-2xs flex items-center justify-between gap-4"
+          >
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 mb-1.5">
+                ${recipe.isSample
+                  ? '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-sand text-stone">Sample</span>'
+                  : '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-sageLight text-sage">Google Doc</span>'
+                }
+                ${primaryMeta ? `<span class="text-xs text-stone truncate">${escapeHtml(primaryMeta)}</span>` : ''}
+              </div>
+
+              <h3 class="font-serif text-xl font-bold text-charcoal group-hover:text-terracotta transition truncate">
+                ${escapeHtml(recipe.title)}
+              </h3>
+
+              <div class="flex items-center gap-3 mt-2.5 text-xs font-medium text-stone">
+                ${ingCount > 0 ? `<span>${ingCount} ingredients</span>` : '<span>Custom format</span>'}
+                ${stepCount > 0 ? `<span>&bull;</span><span>${stepCount} steps</span>` : ''}
+              </div>
+            </div>
+
+            <div class="w-10 h-10 rounded-2xl bg-alabaster group-hover:bg-terracotta group-hover:text-white text-stone flex items-center justify-center shrink-0 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // RECIPE DETAIL / COOKING MODE VIEW
+    // =========================================================
+    function openRecipeDetail(recipeId) {
+      const recipe = state.recipes.find(r => r.id === recipeId);
+      if (!recipe) return;
+
+      state.activeRecipeId = recipeId;
+      state.cookSection = 'all';
+
+      // Ensure progress object exists for this recipe
+      if (!state.progress[recipeId]) {
+        state.progress[recipeId] = {
+          checkedIngredients: [],
+          activeStep: null,
+          completedSteps: []
+        };
+      }
+
+      const parsed = parseRecipeContent(recipe.content);
+
+      // Populate Header & Meta
+      document.getElementById('detail-title').textContent = recipe.title;
+      document.getElementById('detail-source-badge').textContent = recipe.isSample
+        ? 'Sample Starter Recipe'
+        : 'Synced from Google Docs';
+
+      const metaContainer = document.getElementById('detail-meta-chips');
+      if (parsed.meta.length > 0) {
+        metaContainer.innerHTML = parsed.meta.map(item => `
+          <span class="px-3 py-1.5 rounded-xl bg-white border border-stone/15 text-xs font-semibold text-charcoal shadow-2xs">
+            ${escapeHtml(item)}
+          </span>
+        `).join('');
+      } else {
+        metaContainer.innerHTML = '';
+      }
+
+      // Render Structured Sections vs Raw Fallback
+      const hasStructuredData = parsed.ingredients.length > 0 || parsed.steps.length > 0;
+      document.getElementById('ingredients-section').classList.toggle('hidden', parsed.ingredients.length === 0);
+      document.getElementById('steps-section').classList.toggle('hidden', parsed.steps.length === 0);
+      document.getElementById('raw-content-section').classList.toggle('hidden', hasStructuredData);
+
+      if (!hasStructuredData) {
+        document.getElementById('raw-content-body').textContent = parsed.raw;
+      } else {
+        renderIngredientsList(parsed.ingredients);
+        renderStepsList(parsed.steps);
+      }
+
+      setCookSection('all');
+
+      // Switch Views
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('detail-view').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function closeRecipeDetail() {
+      state.activeRecipeId = null;
+      releaseWakeLock();
+      document.getElementById('detail-view').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+    }
+
+    function setCookSection(section) {
+      state.cookSection = section;
+      const tabs = ['all', 'ingredients', 'steps'];
+      tabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (t === section) {
+          el.className = 'py-2 rounded-xl text-xs font-bold bg-white text-charcoal shadow-2xs transition';
+        } else {
+          el.className = 'py-2 rounded-xl text-xs font-bold text-stone hover:text-charcoal transition';
+        }
+      });
+
+      const recipe = state.recipes.find(r => r.id === state.activeRecipeId);
+      if (!recipe) return;
+      const parsed = parseRecipeContent(recipe.content);
+
+      const ingSec = document.getElementById('ingredients-section');
+      const stepSec = document.getElementById('steps-section');
+
+      if (parsed.ingredients.length > 0) {
+        ingSec.classList.toggle('hidden', section === 'steps');
+      }
+      if (parsed.steps.length > 0) {
+        stepSec.classList.toggle('hidden', section === 'ingredients');
+      }
+    }
+
+    function renderIngredientsList(ingredients) {
+      const container = document.getElementById('ingredients-list');
+      const recipeProgress = state.progress[state.activeRecipeId];
+      const checkedSet = new Set(recipeProgress.checkedIngredients);
+
+      document.getElementById('ingredient-progress').textContent = `${checkedSet.size}/${ingredients.length}`;
+
+      container.innerHTML = ingredients.map((item, idx) => {
+        const isChecked = checkedSet.has(idx);
+        return `
+          <button
+            onclick="toggleIngredient(${idx})"
+            class="w-full text-left px-4 py-4 flex items-start gap-3.5 hover:bg-alabaster/70 active:bg-sand/50 transition"
+          >
+            <span class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${
+              isChecked
+                ? 'bg-sage border-sage text-white'
+                : 'border-stone/35 bg-white'
+            }">
+              ${isChecked ? `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              ` : ''}
+            </span>
+            <span class="text-base leading-snug transition ${
+              isChecked ? 'line-through text-stone/60' : 'text-charcoal font-medium'
+            }">
+              ${escapeHtml(item)}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleIngredient(index) {
+      const recipe = state.recipes.find(r => r.id === state.activeRecipeId);
+      if (!recipe) return;
+
+      const prog = state.progress[state.activeRecipeId];
+      const idxPos = prog.checkedIngredients.indexOf(index);
+      if (idxPos > -1) {
+        prog.checkedIngredients.splice(idxPos, 1);
+      } else {
+        prog.checkedIngredients.push(index);
+      }
+
+      saveProgress();
+      const parsed = parseRecipeContent(recipe.content);
+      renderIngredientsList(parsed.ingredients);
+    }
+
+    function renderStepsList(steps) {
+      const container = document.getElementById('steps-list');
+      const prog = state.progress[state.activeRecipeId];
+      const completedSet = new Set(prog.completedSteps);
+
+      container.innerHTML = steps.map((stepText, idx) => {
+        const isActive = prog.activeStep === idx;
+        const isCompleted = completedSet.has(idx);
+
+        let cardClasses = 'bg-white border-stone/12';
+        let badgeClasses = 'bg-sand text-charcoal';
+        let textClasses = 'text-charcoal';
+
+        if (isActive) {
+          cardClasses = 'bg-white border-terracotta ring-2 ring-terracotta/25 shadow-md';
+          badgeClasses = 'bg-terracotta text-white';
+          textClasses = 'text-charcoal font-medium';
+        } else if (isCompleted) {
+          cardClasses = 'bg-alabaster border-stone/10 opacity-70';
+          badgeClasses = 'bg-sage text-white';
+          textClasses = 'text-stone line-through';
+        }
+
+        return `
+          <div
+            onclick="cycleStepState(${idx})"
+            class="p-5 rounded-3xl border transition cursor-pointer select-none ${cardClasses}"
+          >
+            <div class="flex items-start gap-3.5">
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold shrink-0 transition ${badgeClasses}">
+                ${isCompleted ? '✓' : idx + 1}
+              </div>
+              <div class="flex-1">
+                ${isActive ? '<span class="inline-block text-[10px] font-bold uppercase tracking-wider text-terracotta mb-1">Current Step &bull; Tap again when done</span>' : ''}
+                <p class="text-[16px] leading-relaxed ${textClasses}">
+                  ${escapeHtml(stepText)}
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Tap once -> Highlight Active Step; Tap again -> Mark Complete; Tap third time -> Reset
+    function cycleStepState(index) {
+      const recipe = state.recipes.find(r => r.id === state.activeRecipeId);
+      if (!recipe) return;
+
+      const prog = state.progress[state.activeRecipeId];
+      const isCompleted = prog.completedSteps.includes(index);
+      const isActive = prog.activeStep === index;
+
+      if (!isActive && !isCompleted) {
+        prog.activeStep = index;
+      } else if (isActive) {
+        prog.activeStep = null;
+        prog.completedSteps.push(index);
+      } else {
+        prog.completedSteps = prog.completedSteps.filter(i => i !== index);
+      }
+
+      saveProgress();
+      const parsed = parseRecipeContent(recipe.content);
+      renderStepsList(parsed.steps);
+    }
+
+    function resetRecipeProgress() {
+      const recipe = state.recipes.find(r => r.id === state.activeRecipeId);
+      if (!recipe) return;
+
+      state.progress[state.activeRecipeId] = {
+        checkedIngredients: [],
+        activeStep: null,
+        completedSteps: []
+      };
+      saveProgress();
+
+      const parsed = parseRecipeContent(recipe.content);
+      renderIngredientsList(parsed.ingredients);
+      renderStepsList(parsed.steps);
+      showToast('Ingredients and steps reset.', 'info');
+    }
+
+    // =========================================================
+    // SCREEN WAKE LOCK API (KEEP IPHONE SCREEN AWAKE)
+    // =========================================================
+    async function toggleWakeLock() {
+      if (state.isWakeLockActive) {
+        await releaseWakeLock();
+        showToast('Screen auto-lock restored.', 'info');
+      } else {
+        await requestWakeLock(false);
+      }
+    }
+
+    async function requestWakeLock(silent = false) {
+      if (!('wakeLock' in navigator)) {
+        if (!silent) {
+          showToast('Screen Wake Lock is supported on iOS Safari 16.4+ when added to Home Screen.', 'info');
+        }
+        return;
+      }
+
+      try {
+        state.wakeLock = await navigator.wakeLock.request('screen');
+        state.isWakeLockActive = true;
+        updateWakeLockUI(true);
+
+        state.wakeLock.addEventListener('release', () => {
+          state.isWakeLockActive = false;
+          updateWakeLockUI(false);
+        });
+
+        if (!silent) {
+          showToast('Screen will stay awake while you cook!', 'success');
+        }
+      } catch (err) {
+        console.warn('Wake Lock request denied:', err);
+        if (!silent) {
+          showToast('Unable to lock screen in this browser frame (works on iPhone Safari).', 'info');
+        }
+      }
+    }
+
+    async function releaseWakeLock() {
+      if (state.wakeLock) {
+        try {
+          await state.wakeLock.release();
+        } catch (e) {}
+        state.wakeLock = null;
+      }
+      state.isWakeLockActive = false;
+      updateWakeLockUI(false);
+    }
+
+    function updateWakeLockUI(active) {
+      const btn = document.getElementById('wake-lock-btn');
+      const dot = document.getElementById('wake-lock-indicator');
+      const text = document.getElementById('wake-lock-text');
+
+      if (active) {
+        btn.className = 'px-3.5 py-2.5 rounded-xl bg-sage text-white border border-sage text-xs font-semibold flex items-center gap-2 shadow-xs active:scale-95 transition';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-white wake-dot';
+        text.textContent = 'Screen Awake';
+      } else {
+        btn.className = 'px-3.5 py-2.5 rounded-xl bg-white border border-stone/20 text-charcoal text-xs font-semibold flex items-center gap-2 shadow-2xs active:scale-95 transition';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-stone/40';
+        text.textContent = 'Keep Screen Awake';
+      }
+    }
+
+    // =========================================================
+    // SETTINGS MODAL & CLIPBOARD HELPERS
+    // =========================================================
+    function openSettingsModal() {
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '';
+      document.getElementById('script-url-input').value = savedUrl;
+      document.getElementById('disconnect-btn').classList.toggle('hidden', !savedUrl);
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function updateSettingsUI() {
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL);
+      const banner = document.getElementById('setup-banner');
+      const btnText = document.getElementById('connect-btn-text');
+
+      if (savedUrl) {
+        banner.classList.add('hidden');
+        btnText.textContent = 'Drive Settings';
+      } else {
+        banner.classList.remove('hidden');
+        btnText.textContent = 'Connect Drive';
+      }
+    }
+
+    function saveAndSyncUrl() {
+      const input = document.getElementById('script-url-input');
+      const rawUrl = input.value.trim();
+
+      if (!rawUrl || !rawUrl.startsWith('https://script.google.com/')) {
+        showToast('Please enter a valid https://script.google.com/... URL.', 'error');
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, rawUrl);
+      updateSettingsUI();
+      closeSettingsModal();
+      syncRecipesFromDrive();
+    }
+
+    function disconnectDrive() {
+      localStorage.removeItem(STORAGE_KEYS.SCRIPT_URL);
+      localStorage.removeItem(STORAGE_KEYS.RECIPES);
+      localStorage.removeItem(STORAGE_KEYS.LAST_SYNC);
+      state.recipes = SAMPLE_RECIPES;
+      updateSettingsUI();
+      updateSyncStatusLabel(null);
+      renderRecipeList();
+      closeSettingsModal();
+      showToast('Disconnected Drive and restored sample recipes.', 'info');
+    }
+
+    function copyAppsScript() {
+      const codeText = document.getElementById('apps-script-code').textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = codeText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('Apps Script copied! Paste it into script.google.com', 'success');
+      } catch (err) {
+        showToast('Could not copy automatically—please select and copy the code block.', 'error');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // =========================================================
+    // UTILITIES (TOASTS & HTML ESCAPING)
+    // =========================================================
+    let toastTimer = null;
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+
+      msgEl.textContent = message;
+      if (type === 'success') {
+        iconEl.innerHTML = '✓';
+        iconEl.className = 'text-sage font-bold text-base shrink-0';
+      } else if (type === 'error') {
+        iconEl.innerHTML = '!';
+        iconEl.className = 'text-terracotta font-bold text-base shrink-0';
+      } else {
+        iconEl.innerHTML = '•';
+        iconEl.className = 'text-terracotta font-bold text-lg shrink-0';
+      }
+
+      container.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.classList.add('opacity-0', 'translate-y-4');
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
