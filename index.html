@@ -112,7 +112,7 @@
         </div>
       </div>
 
-      <!-- Action Buttons: Sync Now & Drive Settings -->
+      <!-- Action Buttons: Sync Now -->
       <div class="flex items-center gap-2">
         <button
           id="sync-now-btn"
@@ -123,19 +123,7 @@
           <svg id="sync-spinner" class="w-5 h-5 text-terracotta transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
-          <span class="hidden sm:inline">Sync</span>
-        </button>
-
-        <button
-          onclick="openSettingsModal()"
-          aria-label="Connect Google Drive"
-          class="p-3 rounded-2xl bg-charcoal text-alabaster hover:bg-charcoal/90 active:scale-95 transition shadow-xs flex items-center gap-2 text-sm font-semibold"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span id="connect-btn-text">Connect Drive</span>
+          <span>Sync</span>
         </button>
       </div>
     </header>
@@ -161,20 +149,6 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
-      </button>
-    </div>
-
-    <!-- Setup Callout Banner (Shown only when Google Drive URL is not configured yet) -->
-    <div id="setup-banner" class="mb-6 p-4 rounded-2xl bg-sand border border-terracotta/20 flex items-center justify-between gap-4">
-      <div class="text-sm">
-        <p class="font-semibold text-charcoal">Sync your Gemini Google Docs</p>
-        <p class="text-stone text-xs mt-0.5 leading-relaxed">Link your Drive folder in 2 minutes so recipes appear here automatically.</p>
-      </div>
-      <button
-        onclick="openSettingsModal()"
-        class="shrink-0 px-3.5 py-2.5 rounded-xl bg-terracotta text-white text-xs font-semibold hover:bg-terracottaDark active:scale-95 transition"
-      >
-        Setup Guide
       </button>
     </div>
 
@@ -302,127 +276,6 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL: GOOGLE DRIVE / APPS SCRIPT SETUP & SETTINGS        -->
-  <!-- ========================================================= -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-charcoal/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-alabaster w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto shadow-2xl border border-stone/15">
-      <!-- Modal Header -->
-      <div class="sticky top-0 bg-alabaster/95 backdrop-blur-md px-6 py-4 border-b border-stone/10 flex items-center justify-between z-10">
-        <div>
-          <h2 class="font-serif text-xl font-bold text-charcoal">Connect Google Docs</h2>
-          <p class="text-xs text-stone">Sync recipes automatically from Drive</p>
-        </div>
-        <button onclick="closeSettingsModal()" class="p-2 rounded-full bg-sand text-charcoal hover:bg-stone/20 transition" aria-label="Close modal">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="p-6 space-y-6">
-        <!-- Step 1: Apps Script URL Input -->
-        <div class="bg-white p-4 rounded-2xl border border-stone/15 shadow-2xs">
-          <label for="script-url-input" class="block text-sm font-bold text-charcoal mb-1">
-            Apps Script Web App URL
-          </label>
-          <p class="text-xs text-stone mb-3">
-            Paste your deployed <code class="bg-sand px-1.5 py-0.5 rounded text-charcoal">script.google.com/macros/s/.../exec</code> URL below.
-          </p>
-          <input
-            id="script-url-input"
-            type="url"
-            placeholder="https://script.google.com/macros/s/..."
-            class="w-full px-3.5 py-3 rounded-xl bg-alabaster border border-stone/20 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta mb-3"
-          />
-          <div class="flex gap-2">
-            <button
-              onclick="saveAndSyncUrl()"
-              class="flex-1 py-3 px-4 rounded-xl bg-terracotta text-white font-semibold text-sm hover:bg-terracottaDark active:scale-98 transition shadow-xs"
-            >
-              Save &amp; Sync Recipes
-            </button>
-            <button
-              id="disconnect-btn"
-              onclick="disconnectDrive()"
-              class="hidden py-3 px-3.5 rounded-xl bg-sand text-stone hover:text-charcoal font-semibold text-xs transition"
-            >
-              Reset
-            </button>
-          </div>
-        </div>
-
-        <!-- Step 2: 2-Minute Setup Guide + 1-Tap Copy Script -->
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-charcoal">2-Minute Setup Instructions</h3>
-            <span class="text-[11px] font-semibold text-sage bg-sageLight px-2 py-0.5 rounded-full">Free &amp; Private</span>
-          </div>
-
-          <ol class="text-xs text-stone space-y-2.5 list-decimal list-inside bg-white p-4 rounded-2xl border border-stone/10 mb-3 leading-relaxed">
-            <li>Create a folder in Google Drive called <strong class="text-charcoal">Gemini Recipes</strong> and copy its Folder ID from the URL (the string after <code class="bg-sand px-1 rounded">folders/</code>).</li>
-            <li>Go to <strong class="text-charcoal">script.google.com</strong>, create a <strong class="text-charcoal">New Project</strong>, and paste the script below (replacing <code class="bg-sand px-1 rounded">YOUR_FOLDER_ID</code>).</li>
-            <li>Click <strong class="text-charcoal">Deploy &rarr; New deployment &rarr; Web app</strong>. Set <em>Execute as</em> to <strong class="text-charcoal">Me</strong> and <em>Who has access</em> to <strong class="text-charcoal">Anyone</strong>.</li>
-            <li>Copy the Web App URL and paste it in the box above.</li>
-          </ol>
-
-          <!-- Code Snippet Box -->
-          <div class="relative bg-charcoal text-alabaster rounded-2xl p-4 overflow-hidden">
-            <div class="flex items-center justify-between mb-2 pb-2 border-b border-white/10">
-              <span class="text-[11px] font-mono text-stone">Code.gs (Google Apps Script)</span>
-              <button
-                onclick="copyAppsScript()"
-                id="copy-script-btn"
-                class="px-3 py-1.5 rounded-lg bg-terracotta text-white text-xs font-semibold hover:bg-terracottaDark active:scale-95 transition flex items-center gap-1.5"
-              >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                <span>Copy Script</span>
-              </button>
-            </div>
-            <pre id="apps-script-code" class="text-[11px] font-mono leading-relaxed overflow-x-auto text-alabaster/90">const FOLDER_ID = 'YOUR_FOLDER_ID';
-
-function doGet() {
-  const folder = DriveApp.getFolderById(FOLDER_ID);
-  const files = folder.getFilesByType(MimeType.GOOGLE_DOCS);
-  const recipes = [];
-
-  while (files.hasNext()) {
-    const file = files.next();
-    const doc = DocumentApp.openById(file.getId());
-    recipes.push({
-      id: file.getId(),
-      title: file.getName(),
-      content: doc.getBody().getText(),
-      updatedAt: file.getLastUpdated().toISOString()
-    });
-  }
-
-  recipes.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
-
-  return ContentService
-    .createTextOutput(JSON.stringify(recipes))
-    .setMimeType(ContentService.MimeType.JSON);
-}</pre>
-          </div>
-        </div>
-
-        <!-- Tip for iPhone Home Screen -->
-        <div class="p-3.5 rounded-2xl bg-sand/80 border border-stone/10 flex items-start gap-3">
-          <div class="p-2 rounded-xl bg-white text-terracotta shrink-0 mt-0.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
-          </div>
-          <p class="text-xs text-stone leading-relaxed">
-            <strong class="text-charcoal">Add Gemini Recipe to iPhone Home Screen:</strong> Open this page in Safari, tap the <strong class="text-charcoal">Share</strong> button at the bottom, and choose <strong class="text-charcoal">Add to Home Screen</strong> for a full-screen native app experience.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
   <!-- APPLICATION LOGIC                                         -->
   <!-- ========================================================= -->
   <script>
@@ -433,14 +286,13 @@ function doGet() {
 
     // Storage Keys
     const STORAGE_KEYS = {
-      SCRIPT_URL: 'gemini_recipe_script_url_v1',
       RECIPES_CACHE: 'gemini_recipe_cache_v1',
       LAST_SYNC: 'gemini_recipe_last_sync_v1',
       CHECKED_ITEMS: 'gemini_recipe_checked_v1',
       ACTIVE_STEP: 'gemini_recipe_active_step_v1'
     };
 
-    // Built-in Sample Recipes (Shown before connecting Drive or as examples)
+    // Built-in Sample Recipes (Shown before first sync)
     const SAMPLE_RECIPES = [
       {
         id: 'sample-1',
@@ -552,8 +404,6 @@ Instructions:
     });
 
     function getActiveScriptUrl() {
-      const stored = (localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '').trim();
-      if (stored) return stored;
       return (typeof PRELOADED_SCRIPT_URL === 'string' ? PRELOADED_SCRIPT_URL.trim() : '');
     }
 
@@ -577,28 +427,13 @@ Instructions:
     }
 
     function updateHeaderStatus() {
-      const url = getActiveScriptUrl();
-      const setupBanner = document.getElementById('setup-banner');
-      const connectBtnText = document.getElementById('connect-btn-text');
       const syncStatusLabel = document.getElementById('sync-status-label');
-      const disconnectBtn = document.getElementById('disconnect-btn');
+      const lastSync = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
 
-      if (url) {
-        setupBanner.classList.add('hidden');
-        connectBtnText.textContent = 'Drive';
-        disconnectBtn.classList.remove('hidden');
-
-        const lastSync = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
-        if (lastSync) {
-          syncStatusLabel.textContent = `Synced ${formatRelativeTime(lastSync)}`;
-        } else {
-          syncStatusLabel.textContent = 'Connected to Google Drive';
-        }
+      if (lastSync) {
+        syncStatusLabel.textContent = `Synced ${formatRelativeTime(lastSync)}`;
       } else {
-        setupBanner.classList.remove('hidden');
-        connectBtnText.textContent = 'Connect Drive';
-        disconnectBtn.classList.add('hidden');
-        syncStatusLabel.textContent = 'Sample recipes loaded';
+        syncStatusLabel.textContent = 'Connected to Google Drive';
       }
     }
 
@@ -607,10 +442,7 @@ Instructions:
     // =========================================================
     async function syncRecipesFromDrive(silent = false) {
       const url = getActiveScriptUrl();
-      if (!url) {
-        if (!silent) openSettingsModal();
-        return;
-      }
+      if (!url) return;
 
       const spinner = document.getElementById('sync-spinner');
       const syncStatusLabel = document.getElementById('sync-status-label');
@@ -1104,70 +936,6 @@ Instructions:
         requestWakeLock();
       }
     });
-
-    // =========================================================
-    // SETTINGS MODAL & CLIPBOARD HELPERS
-    // =========================================================
-    function openSettingsModal() {
-      const input = document.getElementById('script-url-input');
-      input.value = getActiveScriptUrl();
-      document.getElementById('settings-modal').classList.remove('hidden');
-    }
-
-    function closeSettingsModal() {
-      document.getElementById('settings-modal').classList.add('hidden');
-    }
-
-    function saveAndSyncUrl() {
-      const rawUrl = document.getElementById('script-url-input').value.trim();
-      if (!rawUrl || !rawUrl.startsWith('https://script.google.com/')) {
-        showToast('Please paste a valid script.google.com Web App URL.', 'error');
-        return;
-      }
-
-      localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, rawUrl);
-      updateHeaderStatus();
-      closeSettingsModal();
-      syncRecipesFromDrive(false);
-    }
-
-    function disconnectDrive() {
-      localStorage.removeItem(STORAGE_KEYS.SCRIPT_URL);
-      localStorage.removeItem(STORAGE_KEYS.RECIPES_CACHE);
-      localStorage.removeItem(STORAGE_KEYS.LAST_SYNC);
-      state.recipes = [...SAMPLE_RECIPES];
-      updateHeaderStatus();
-      renderRecipeList();
-      closeSettingsModal();
-      showToast('Reset to default settings', 'info');
-    }
-
-    function copyAppsScript() {
-      const codeEl = document.getElementById('apps-script-code');
-      const text = codeEl.textContent;
-
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-
-      try {
-        document.execCommand('copy');
-        const btn = document.getElementById('copy-script-btn');
-        const originalHtml = btn.innerHTML;
-        btn.innerHTML = '<span>Copied!</span>';
-        setTimeout(() => {
-          btn.innerHTML = originalHtml;
-        }, 2000);
-        showToast('Apps Script copied to clipboard', 'success');
-      } catch (err) {
-        showToast('Could not copy automatically—select and copy manually.', 'error');
-      } finally {
-        document.body.removeChild(textarea);
-      }
-    }
 
     // =========================================================
     // UTILITIES (TOASTS, FORMATTING, ESCAPING)
